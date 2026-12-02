@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt2Agent - AI Agent Builder</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #0b1020;
+  color: #fff;
+  min-height: 100vh;
+}
+
+header {
+  padding: 18px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #263149;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: bold;
+  color: #8b9cff;
+}
+
+.logo span { color: white; }
+
+.status {
+  color: #50d9a0;
+  font-size: 12px;
+}
+
+main {
+  width: 90%;
+  max-width: 850px;
+  margin: 65px auto;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.hero h1 {
+  font-size: clamp(30px, 7vw, 48px);
+  margin-bottom: 15px;
+}
+
+.hero h1 span {
+  color: #8996ff;
+}
+
+.hero p {
+  color: #aab3c8;
+  line-height: 1.6;
+}
+
+.builder {
+  background: #151e33;
+  border: 1px solid #293752;
+  padding: 22px;
+  border-radius: 18px;
+}
+
+label {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: bold;
+}
+
+textarea {
+  width: 100%;
+  height: 145px;
+  resize: vertical;
+  padding: 16px;
+  background: #0d1528;
+  color: white;
+  border: 1px solid #354362;
+  border-radius: 12px;
+  font-size: 15px;
+  outline: none;
+}
+
+textarea:focus {
+  border-color: #8996ff;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.create-btn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 16px;
+  background: linear-gradient(90deg,#536dfe,#9b67ff);
+  color: white;
+  font-size: 16px;
+}
+
+.create-btn:hover {
+  opacity: .9;
+}
+
+.message {
+  color: #ffb86b;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.section-title {
+  margin: 40px 0 17px;
+  font-size: 21px;
+}
+
+.agent-list {
+  display: grid;
+  gap: 14px;
+}
+
+.agent-card {
+  background: #151e33;
+  border: 1px solid #293752;
+  padding: 19px;
+  border-radius: 14px;
+}
+
+.agent-card h3 {
+  color: #a5b1ff;
+  margin-bottom: 8px;
+}
+
+.agent-card p {
+  color: #b7c0d3;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.agent-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.small-btn {
+  padding: 10px 16px;
+  color: white;
+  background: #34456a;
+}
+
+.delete-btn {
+  background: #632f42;
+}
+
+.empty {
+  color: #8490a9;
+  padding: 20px;
+  text-align: center;
+  border: 1px dashed #354362;
+  border-radius: 12px;
+}
+
+#chatPanel {
+  display: none;
+  margin-top: 25px;
+  background: #151e33;
+  padding: 20px;
+  border-radius: 15px;
+  border: 1px solid #354362;
+}
+
+.chat-messages {
+  height: 230px;
+  overflow-y: auto;
+  margin: 15px 0;
+}
+
+.chat-msg {
+  background: #263653;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.chat-input {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input input {
+  min-width: 0;
+  flex: 1;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #354362;
+  background: #0d1528;
+  color: white;
+}
+
+.chat-input button {
+  padding: 12px;
+  background: #667aff;
+  color: white;
+}
+
+footer {
+  text-align: center;
+  padding: 35px 15px;
+  color: #8290a9;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Prompt<span>2Agent</span></div>
+  <div class="status">● Builder Online</div>
+</header>
+
+<main>
+
+<section class="hero">
+  <h1>Build Your Own <span>AI Agent</span></h1>
+  <p>Describe your idea. Create your own customized AI agent.</p>
+</section>
+
+<section class="builder">
+  <label for="prompt">What AI agent do you want to create?</label>
+
+  <textarea id="prompt"
+  placeholder="Example: Create a customer support agent for my clothing business. It should answer questions and help customers with orders."></textarea>
+
+  <button class="create-btn" onclick="createAgent()">
+    ✨ Generate My AI Agent
+  </button>
+
+  <div class="message" id="message"></div>
+</section>
+
+<h2 class="section-title">My AI Agents</h2>
+
+<div class="agent-list" id="agentList"></div>
+
+<section id="chatPanel">
+  <h3 id="chatTitle">Test Agent</h3>
+  <div class="chat-messages" id="chatMessages"></div>
+
+  <div class="chat-input">
+    <input id="chatInput" placeholder="Write a message...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Prompt2Agent © 2026 | Create. Customize. Test.
+</footer>
+
+<script>
+let agents = [];
+let activeAgent = null;
+
+try {
+  agents = JSON.parse(
+    localStorage.getItem("p2a_agents") || "[]"
+  );
+  if (!Array.isArray(agents)) agents = [];
+} catch(e) {
+  agents = [];
+}
+
+function saveAgents() {
+  localStorage.setItem(
+    "p2a_agents",
+    JSON.stringify(agents)
+  );
+}
+
+function createAgent() {
+  const prompt = document.getElementById("prompt").value.trim();
+  const message = document.getElementById("message");
+
+  if (prompt.length < 10) {
+    message.textContent =
+      "Please describe your AI agent in at least 10 characters.";
+    return;
+  }
+
+  const words = prompt.split(/\s+/).slice(0, 5);
+  const name = words.join(" ");
+
+  const agent = {
+    id: Date.now(),
+    name: name,
+    prompt: prompt,
+    instructions:
+      "You are an AI assistant. Your assigned task is: " + prompt,
+    created: new Date().toLocaleDateString()
+  };
+
+  agents.unshift(agent);
+  saveAgents();
+  renderAgents();
+
+  document.getElementById("prompt").value = "";
+  message.textContent = "Your agent configuration has been created!";
+}
+
+function renderAgents() {
+  const list = document.getElementById("agentList");
+
+  if (agents.length === 0) {
+    list.innerHTML =
+      '<div class="empty">No agents yet. Create your first AI agent above!</div>';
+    return;
+  }
+
+  list.innerHTML = agents.map(agent => `
+    <div class="agent-card">
+      <h3>🤖 ${escapeHTML(agent.name)}</h3>
+      <p>${escapeHTML(agent.prompt)}</p>
+      <p style="margin-top:8px;font-size:12px;">
+        Created: ${escapeHTML(agent.created)}
+      </p>
+      <div class="agent-actions">
+        <button class="small-btn"
+          onclick="openChat(${agent.id})">Test Agent</button>
+        <button class="small-btn delete-btn"
+          onclick="deleteAgent(${agent.id})">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+function deleteAgent(id) {
+  agents = agents.filter(a => a.id !== id);
+  saveAgents();
+  renderAgents();
+
+  if (activeAgent && activeAgent.id === id) {
+    activeAgent = null;
+    document.getElementById("chatPanel").style.display = "none";
+  }
+}
+
+function openChat(id) {
+  activeAgent = agents.find(a => a.id === id);
+
+  if (!activeAgent) return;
+
+  document.getElementById("chatPanel").style.display = "block";
+  document.getElementById("chatTitle").textContent =
+    "Testing: " + activeAgent.name;
+
+  document.getElementById("chatMessages").innerHTML =
+    '<div class="chat-msg">Welcome! This is a demo test environment. Real AI responses will be connected in the next development stage.</div>';
+
+  document.getElementById("chatPanel").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function sendMessage() {
+  const input = document.getElementById("chatInput");
+  const text = input.value.trim();
+
+  if (!text || !activeAgent) return;
+
+  const messages = document.getElementById("chatMessages");
+
+  const userMessage = document.createElement("div");
+  userMessage.className = "chat-msg";
+  userMessage.textContent = "You: " + text;
+  messages.appendChild(userMessage);
+
+  const reply = document.createElement("div");
+  reply.className = "chat-msg";
+  reply.textContent =
+    "Demo Agent: I received your message. My assigned task is: " +
+    activeAgent.prompt +
+    ". Real AI intelligence will be connected through our secure backend in the next stage.";
+
+  messages.appendChild(reply);
+
+  input.value = "";
+  messages.scrollTop = messages.scrollHeight;
+}
+
+renderAgents();
+</script>
+
+</body>
+  </html>
+  
